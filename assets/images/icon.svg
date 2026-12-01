@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512" role="img" aria-label="ClassTrack">
+  <title>ClassTrack — QR Code de présence</title>
+  <rect width="512" height="512" rx="116" fill="#2457D6"/>
+  <g>
+    <!-- Motifs de finder du QR Code -->
+    <rect x="59" y="59" width="130" height="130" fill="#ffffff"/>
+    <rect x="78" y="78" width="93" height="93" fill="#2457D6"/>
+    <rect x="96" y="96" width="56" height="56" fill="#ffffff"/>
+
+    <rect x="323" y="59" width="130" height="130" fill="#ffffff"/>
+    <rect x="342" y="78" width="93" height="93" fill="#2457D6"/>
+    <rect x="360" y="96" width="56" height="56" fill="#ffffff"/>
+
+    <rect x="59" y="323" width="130" height="130" fill="#ffffff"/>
+    <rect x="78" y="342" width="93" height="93" fill="#2457D6"/>
+    <rect x="96" y="360" width="56" height="56" fill="#ffffff"/>
+
+    <!-- Coche de validation -->
+    <path d="M279 376 L340 435 L453 300" fill="none" stroke="#ffffff" stroke-width="44"
+          stroke-linecap="round" stroke-linejoin="round"/>
+  </g>
+</svg>

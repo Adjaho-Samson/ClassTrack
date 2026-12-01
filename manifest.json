@@ -1,0 +1,38 @@
+{
+  "name": "ClassTrack — Présences universitaires",
+  "short_name": "ClassTrack",
+  "description": "Gestion intelligente des présences universitaires par QR Code dynamique : séances, pointage GPS du responsable, scan étudiant et statistiques.",
+  "id": "/",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "display_override": ["window-controls-overlay", "standalone", "minimal-ui"],
+  "orientation": "any",
+  "lang": "fr",
+  "dir": "ltr",
+  "categories": ["education", "productivity", "utilities"],
+  "background_color": "#F5F7FB",
+  "theme_color": "#2457D6",
+  "shortcuts": [
+    {
+      "name": "Scanner un QR Code",
+      "short_name": "Scanner",
+      "description": "Pointer ma présence en scannant le QR Code du responsable",
+      "url": "./index.html#/student/scan",
+      "icons": [{ "src": "assets/images/icon-192.png", "sizes": "192x192" }]
+    },
+    {
+      "name": "QR Code de la séance",
+      "short_name": "QR Code",
+      "description": "Afficher le QR Code dynamique de la séance ouverte",
+      "url": "./index.html#/manager/qr",
+      "icons": [{ "src": "assets/images/icon-192.png", "sizes": "192x192" }]
+    }
+  ],
+  "icons": [
+    { "src": "assets/images/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "assets/images/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "assets/images/icon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" },
+    { "src": "assets/images/icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any" }
+  ]
+}
