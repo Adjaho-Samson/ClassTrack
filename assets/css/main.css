@@ -1,0 +1,447 @@
+/* ==========================================================================
+   ClassTrack V2 — main.css
+   Design tokens, reset, layout (shell / sidebar / topbar), utilitaires.
+   ========================================================================== */
+
+/* ---------- 1. Design tokens ---------- */
+:root {
+  /* Marque */
+  --ct-blue: #2457d6;
+  --ct-blue-dark: #1c46b0;
+  --ct-blue-soft: #eef2fd;
+  --ct-blue-line: #d9e3fb;
+  --ct-navy: #101b36;
+  --ct-navy-2: #182746;
+  --ct-navy-3: #22345c;
+
+  /* Neutres */
+  --ct-bg: #f5f7fb;
+  --ct-card: #ffffff;
+  --ct-border: #e6eaf2;
+  --ct-border-strong: #d3dae8;
+  --ct-text: #0f172a;
+  --ct-text-2: #4a5872;
+  --ct-text-3: #7d8aa5;
+
+  /* Statuts de présence */
+  --ct-present: #16a34a;
+  --ct-present-bg: #e8f7ee;
+  --ct-late: #dd8400;
+  --ct-late-bg: #fdf1df;
+  --ct-absent: #dc2626;
+  --ct-absent-bg: #fdecec;
+  --ct-neutral: #64748b;
+  --ct-neutral-bg: #eef1f6;
+  --ct-info: #0e7cc4;
+  --ct-info-bg: #e6f3fb;
+
+  /* Géométrie */
+  --radius-sm: 8px;
+  --radius: 12px;
+  --radius-lg: 16px;
+  --radius-xl: 22px;
+
+  /* Ombres */
+  --shadow-xs: 0 1px 2px rgba(16, 27, 54, 0.05);
+  --shadow-sm: 0 1px 2px rgba(16, 27, 54, 0.06), 0 1px 3px rgba(16, 27, 54, 0.04);
+  --shadow-md: 0 2px 6px rgba(16, 27, 54, 0.06), 0 12px 28px -14px rgba(16, 27, 54, 0.22);
+  --shadow-lg: 0 24px 60px -20px rgba(16, 27, 54, 0.35);
+
+  /* Layout */
+  --sidebar-w: 266px;
+  --topbar-h: 66px;
+  --content-max: 1360px;
+
+  /* Mouvement */
+  --ease: cubic-bezier(0.4, 0, 0.2, 1);
+  --dur: 0.22s;
+}
+
+/* ---------- 2. Reset ---------- */
+*,
+*::before,
+*::after { box-sizing: border-box; }
+
+html { -webkit-text-size-adjust: 100%; }
+
+body {
+  margin: 0;
+  min-height: 100vh;
+  background: var(--ct-bg);
+  color: var(--ct-text);
+  font-family: "Inter", "Manrope", -apple-system, BlinkMacSystemFont, "Segoe UI",
+    Roboto, "Helvetica Neue", Arial, sans-serif;
+  font-size: 14.5px;
+  line-height: 1.5;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+h1, h2, h3, h4, h5, h6 { margin: 0; font-weight: 650; letter-spacing: -0.015em; color: var(--ct-text); }
+p { margin: 0; }
+a { color: var(--ct-blue); text-decoration: none; }
+a:hover { text-decoration: none; }
+ul, ol { margin: 0; padding: 0; list-style: none; }
+img, svg { display: block; max-width: 100%; }
+button, input, select, textarea { font: inherit; color: inherit; }
+button { cursor: pointer; background: none; border: 0; padding: 0; }
+table { border-collapse: collapse; width: 100%; }
+hr { border: 0; border-top: 1px solid var(--ct-border); margin: 0; }
+
+:focus-visible {
+  outline: 2px solid var(--ct-blue);
+  outline-offset: 2px;
+  border-radius: 4px;
+}
+
+::selection { background: var(--ct-blue-line); }
+
+/* Barres de défilement discrètes */
+* { scrollbar-width: thin; scrollbar-color: var(--ct-border-strong) transparent; }
+*::-webkit-scrollbar { width: 9px; height: 9px; }
+*::-webkit-scrollbar-thumb { background: var(--ct-border-strong); border-radius: 99px; border: 2px solid transparent; background-clip: content-box; }
+*::-webkit-scrollbar-thumb:hover { background: #b9c3d6; background-clip: content-box; }
+
+/* ---------- 3. Typographie utilitaire ---------- */
+h1 { font-size: 24px; line-height: 1.25; }
+h2 { font-size: 19px; line-height: 1.3; }
+h3 { font-size: 16px; line-height: 1.35; }
+h4 { font-size: 14px; line-height: 1.4; }
+
+.eyebrow {
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.09em;
+  text-transform: uppercase;
+  color: var(--ct-text-3);
+}
+
+.muted { color: var(--ct-text-2); }
+.faint { color: var(--ct-text-3); }
+.small { font-size: 12.5px; }
+.tiny { font-size: 11.5px; }
+.strong { font-weight: 650; }
+.mono { font-family: ui-monospace, SFMono-Regular, "SF Mono", Menlo, Consolas, monospace; font-size: 12.5px; letter-spacing: -0.01em; }
+.num { font-variant-numeric: tabular-nums; }
+.center { text-align: center; }
+.right { text-align: right; }
+.nowrap { white-space: nowrap; }
+.truncate { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+/* ---------- 4. Utilitaires de mise en page ---------- */
+.hidden { display: none !important; }
+.sr-only {
+  position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px;
+  overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0;
+}
+
+.row { display: flex; align-items: center; gap: 10px; }
+.row-between { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.row-wrap { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+.col { display: flex; flex-direction: column; }
+.grow { flex: 1 1 auto; min-width: 0; }
+.stack { display: flex; flex-direction: column; gap: 14px; }
+.stack-sm { display: flex; flex-direction: column; gap: 8px; }
+.stack-lg { display: flex; flex-direction: column; gap: 22px; }
+
+.grid { display: grid; gap: 18px; }
+.grid-2 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.grid-3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.grid-4 { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+.grid-kpi { grid-template-columns: repeat(auto-fit, minmax(196px, 1fr)); }
+.grid-main { grid-template-columns: minmax(0, 1.9fr) minmax(0, 1fr); align-items: start; }
+.grid-even { grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); }
+
+.mt-0 { margin-top: 0; } .mt-1 { margin-top: 6px; } .mt-2 { margin-top: 12px; }
+.mt-3 { margin-top: 18px; } .mt-4 { margin-top: 26px; }
+.mb-1 { margin-bottom: 6px; } .mb-2 { margin-bottom: 12px; } .mb-3 { margin-bottom: 18px; }
+.mb-4 { margin-bottom: 26px; }
+
+/* ---------- 5. Coquille applicative ---------- */
+.app-shell {
+  display: grid;
+  grid-template-columns: var(--sidebar-w) minmax(0, 1fr);
+  min-height: 100vh;
+}
+
+.sidebar {
+  position: sticky;
+  top: 0;
+  height: 100vh;
+  display: flex;
+  flex-direction: column;
+  background: var(--ct-navy);
+  color: #cdd7ee;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  z-index: 40;
+}
+
+.sidebar::-webkit-scrollbar-thumb { background: #2b3b62; background-clip: content-box; }
+
+.brand {
+  display: flex;
+  align-items: center;
+  gap: 11px;
+  padding: 20px 20px 18px;
+  color: #fff;
+}
+
+.brand-mark {
+  width: 38px;
+  height: 38px;
+  flex: none;
+  display: grid;
+  place-items: center;
+  border-radius: 11px;
+  background: var(--ct-blue);
+  color: #fff;
+  box-shadow: 0 6px 18px -6px rgba(36, 87, 214, 0.9);
+}
+.brand-mark svg { width: 21px; height: 21px; }
+
+.brand-text { display: flex; flex-direction: column; line-height: 1.15; min-width: 0; }
+.brand-name { font-size: 16.5px; font-weight: 700; letter-spacing: -0.02em; color: #fff; }
+.brand-sub { font-size: 10.5px; font-weight: 600; letter-spacing: 0.13em; text-transform: uppercase; color: #7f92c2; }
+
+.sidebar-section { padding: 6px 12px; }
+.sidebar-label {
+  padding: 14px 10px 7px;
+  font-size: 10.5px;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: #6b7ea9;
+}
+
+.nav-item {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 11px;
+  width: 100%;
+  padding: 9.5px 11px;
+  margin-bottom: 2px;
+  border-radius: 10px;
+  color: #b6c3e0;
+  font-size: 13.8px;
+  font-weight: 500;
+  text-align: left;
+  transition: background var(--dur) var(--ease), color var(--dur) var(--ease);
+}
+.nav-item svg { width: 18px; height: 18px; flex: none; opacity: 0.9; }
+.nav-item:hover { background: rgba(255, 255, 255, 0.06); color: #fff; }
+.nav-item.active { background: rgba(36, 87, 214, 0.2); color: #fff; font-weight: 600; }
+.nav-item.active::before {
+  content: "";
+  position: absolute;
+  left: -12px;
+  top: 8px;
+  bottom: 8px;
+  width: 3px;
+  border-radius: 0 3px 3px 0;
+  background: #5b86f0;
+}
+.nav-item.active svg { opacity: 1; color: #8fb0ff; }
+.nav-item .nav-badge {
+  margin-left: auto;
+  min-width: 20px;
+  height: 19px;
+  padding: 0 6px;
+  display: grid;
+  place-items: center;
+  border-radius: 99px;
+  background: var(--ct-blue);
+  color: #fff;
+  font-size: 11px;
+  font-weight: 700;
+}
+
+.sidebar-foot { margin-top: auto; padding: 14px 12px 18px; }
+
+.sidebar-user {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 10px;
+  border-radius: 12px;
+  background: rgba(255, 255, 255, 0.05);
+  border: 1px solid rgba(255, 255, 255, 0.07);
+}
+.sidebar-user-name { font-size: 13px; font-weight: 600; color: #fff; line-height: 1.2; }
+.sidebar-user-role { font-size: 11px; color: #8d9dc4; }
+.sidebar-user .avatar { width: 34px; height: 34px; font-size: 12.5px; }
+
+/* ---------- 6. Colonne principale ---------- */
+.app-main { display: flex; flex-direction: column; min-width: 0; }
+
+.topbar {
+  position: sticky;
+  top: 0;
+  z-index: 30;
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  height: var(--topbar-h);
+  padding: 0 26px;
+  background: rgba(255, 255, 255, 0.86);
+  backdrop-filter: saturate(180%) blur(10px);
+  border-bottom: 1px solid var(--ct-border);
+}
+
+.topbar-title { display: flex; flex-direction: column; min-width: 0; }
+.topbar-title h1 { font-size: 16.5px; font-weight: 650; letter-spacing: -0.01em; }
+.topbar-title span { font-size: 12px; color: var(--ct-text-3); }
+
+.topbar-actions { margin-left: auto; display: flex; align-items: center; gap: 8px; }
+
+.icon-btn {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 38px;
+  height: 38px;
+  border-radius: 10px;
+  color: var(--ct-text-2);
+  border: 1px solid transparent;
+  transition: background var(--dur) var(--ease), color var(--dur) var(--ease), border-color var(--dur) var(--ease);
+}
+.icon-btn svg { width: 19px; height: 19px; }
+.icon-btn:hover { background: var(--ct-blue-soft); color: var(--ct-blue); }
+.icon-btn.bordered { border-color: var(--ct-border); background: #fff; }
+
+.icon-btn .dot {
+  position: absolute;
+  top: 7px;
+  right: 7px;
+  min-width: 16px;
+  height: 16px;
+  padding: 0 4px;
+  display: grid;
+  place-items: center;
+  border-radius: 99px;
+  background: var(--ct-absent);
+  color: #fff;
+  font-size: 10px;
+  font-weight: 700;
+  border: 2px solid #fff;
+  box-sizing: content-box;
+}
+
+.content {
+  flex: 1;
+  width: 100%;
+  max-width: var(--content-max);
+  margin: 0 auto;
+  padding: 26px;
+}
+
+.page { animation: ct-fade-up 0.32s var(--ease) both; }
+.page-head {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 16px;
+  flex-wrap: wrap;
+  margin-bottom: 20px;
+}
+.page-head h2 { font-size: 22px; letter-spacing: -0.02em; }
+.page-head p { color: var(--ct-text-2); font-size: 13.5px; margin-top: 4px; }
+.page-head .row { flex: none; }
+
+.section-title {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 12px;
+}
+.section-title h3 { font-size: 15px; font-weight: 650; }
+.section-title .link-sm { font-size: 12.5px; font-weight: 600; color: var(--ct-blue); display: inline-flex; align-items: center; gap: 4px; }
+
+/* Menu utilisateur (topbar) */
+.user-menu { position: relative; }
+.user-menu-btn {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  padding: 4px 8px 4px 4px;
+  border-radius: 99px;
+  border: 1px solid transparent;
+  transition: background var(--dur) var(--ease), border-color var(--dur) var(--ease);
+}
+.user-menu-btn:hover { background: #fff; border-color: var(--ct-border); }
+.user-menu-btn .chev { width: 15px; height: 15px; color: var(--ct-text-3); }
+
+.menu {
+  position: absolute;
+  top: calc(100% + 8px);
+  right: 0;
+  min-width: 224px;
+  padding: 7px;
+  background: #fff;
+  border: 1px solid var(--ct-border);
+  border-radius: 14px;
+  box-shadow: var(--shadow-lg);
+  z-index: 60;
+  animation: ct-pop 0.16s var(--ease) both;
+}
+.menu-head { padding: 10px 11px 9px; border-bottom: 1px solid var(--ct-border); margin-bottom: 6px; }
+.menu-head strong { display: block; font-size: 13.5px; }
+.menu-head span { font-size: 12px; color: var(--ct-text-3); }
+.menu-item {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  padding: 9px 11px;
+  border-radius: 9px;
+  font-size: 13.3px;
+  font-weight: 500;
+  color: var(--ct-text-2);
+  text-align: left;
+}
+.menu-item svg { width: 17px; height: 17px; color: var(--ct-text-3); }
+.menu-item:hover { background: var(--ct-bg); color: var(--ct-text); }
+.menu-item.danger { color: var(--ct-absent); }
+.menu-item.danger svg { color: var(--ct-absent); }
+.menu-item.danger:hover { background: var(--ct-absent-bg); }
+.menu-sep { height: 1px; background: var(--ct-border); margin: 6px 4px; }
+
+/* ---------- 7. Animations ---------- */
+@keyframes ct-fade-up {
+  from { opacity: 0; transform: translateY(8px); }
+  to { opacity: 1; transform: none; }
+}
+@keyframes ct-fade { from { opacity: 0; } to { opacity: 1; } }
+@keyframes ct-pop {
+  from { opacity: 0; transform: translateY(-5px) scale(0.98); }
+  to { opacity: 1; transform: none; }
+}
+@keyframes ct-slide-in {
+  from { opacity: 0; transform: translateX(14px); }
+  to { opacity: 1; transform: none; }
+}
+@keyframes ct-spin { to { transform: rotate(360deg); } }
+@keyframes ct-pulse-ring {
+  0% { box-shadow: 0 0 0 0 rgba(34, 197, 94, 0.5); }
+  70% { box-shadow: 0 0 0 12px rgba(34, 197, 94, 0); }
+  100% { box-shadow: 0 0 0 0 rgba(34, 197, 94, 0); }
+}
+@keyframes ct-shimmer {
+  100% { transform: translateX(100%); }
+}
+@keyframes ct-scanline {
+  0% { top: 6%; }
+  50% { top: 92%; }
+  100% { top: 6%; }
+}
+
+.anim-fade { animation: ct-fade 0.25s var(--ease) both; }
+.anim-pop { animation: ct-pop 0.2s var(--ease) both; }
+.anim-slide { animation: ct-slide-in 0.3s var(--ease) both; }
+.spin { animation: ct-spin 0.9s linear infinite; }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation-duration: 0.001ms !important; transition-duration: 0.001ms !important; }
+}
