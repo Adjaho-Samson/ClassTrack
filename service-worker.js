@@ -3,17 +3,17 @@
    Mise en cache de la COQUE d'application uniquement (HTML, CSS, JS, images,
    bibliothèques vendor).
 
-   Règles de sécurité respectées :
-     · aucune requête vers l'API (/api/) n'est mise en cache ;
+   Règles de sécurité :
+     · aucune requête vers l'API n'est mise en cache ;
      · aucune réponse contenant des données privées n'est mise en cache ;
-     · les jetons QR (toujours fournis par le backend) ne sont jamais stockés ;
+     · les jetons QR et jetons d'authentification ne sont jamais stockés ;
      · seules les requêtes GET de même origine sont interceptées.
    ========================================================================== */
 
-const VERSION = 'classtrack-v2.0.0';
+const VERSION = 'classtrack-v2.1.0';
+const CACHE_PREFIX = 'classtrack-';
 const SHELL_CACHE = VERSION + '-shell';
 
-/* Coquille de l'application (fichiers statiques publics uniquement) */
 const SHELL_ASSETS = [
   './',
   './index.html',
@@ -37,7 +37,6 @@ const SHELL_ASSETS = [
   './assets/js/utils.js',
   './assets/js/icons.js',
   './assets/js/store.js',
-  './assets/js/mock-data.js',
   './assets/js/api.js',
   './assets/js/ui.js',
   './assets/js/charts.js',
@@ -67,19 +66,29 @@ const SHELL_ASSETS = [
   './assets/js/pages/profile-page.js'
 ];
 
+/* Les URL absolues évitent toute ambiguïté lors d'un déploiement sous /ClassTrack/. */
+function shellUrl(path) {
+  return new URL(path, self.registration.scope).href;
+}
+
+const SHELL_URLS = new Set(SHELL_ASSETS.map(shellUrl));
+
 self.addEventListener('install', (event) => {
   event.waitUntil(
     caches.open(SHELL_CACHE)
-      .then((cache) => cache.addAll(SHELL_ASSETS))
+      .then((cache) => cache.addAll(SHELL_ASSETS.map(shellUrl)))
       .then(() => self.skipWaiting())
-      .catch((err) => console.warn('[ClassTrack SW] installation partielle :', err))
   );
 });
 
 self.addEventListener('activate', (event) => {
   event.waitUntil(
     caches.keys()
-      .then((keys) => Promise.all(keys.filter((k) => k !== SHELL_CACHE).map((k) => caches.delete(k))))
+      .then((keys) => Promise.all(
+        keys
+          .filter((key) => key.startsWith(CACHE_PREFIX) && key !== SHELL_CACHE)
+          .map((key) => caches.delete(key))
+      ))
       .then(() => self.clients.claim())
   );
 });
@@ -87,49 +96,58 @@ self.addEventListener('activate', (event) => {
 self.addEventListener('fetch', (event) => {
   const request = event.request;
 
-  /* On ne traite que les requêtes GET de même origine */
   if (request.method !== 'GET') return;
+
   const url = new URL(request.url);
   if (url.origin !== self.location.origin) return;
 
-  /* 1. API & données privées : JAMAIS de cache */
-  if (url.pathname.startsWith('/api') || url.pathname.includes('/api/') || url.search.includes('token')) {
+  /* API, jetons et données privées : réseau uniquement, jamais de cache. */
+  if (/(^|\/)api(?:\/|$)/.test(url.pathname) || url.search.includes('token')) {
     return;
   }
 
-  /* 2. Navigation : réseau d'abord, repli sur la coque mise en cache */
+  /* Navigation : réseau d'abord, repli sur la coque si elle est disponible. */
   if (request.mode === 'navigate') {
+    const indexUrl = shellUrl('./index.html');
+
     event.respondWith(
       fetch(request)
         .then((response) => {
-          const copy = response.clone();
-          caches.open(SHELL_CACHE).then((cache) => cache.put('./index.html', copy)).catch(() => {});
+          if (response.ok) {
+            const copy = response.clone();
+            caches.open(SHELL_CACHE)
+              .then((cache) => cache.put(indexUrl, copy))
+              .catch(() => {});
+          }
           return response;
         })
-        .catch(() => caches.match('./index.html').then((cached) => cached || caches.match('./')))
+        .catch(async () => {
+          return (await caches.match(indexUrl))
+            || (await caches.match(shellUrl('./')))
+            || Response.error();
+        })
     );
     return;
   }
 
-  /* 3. Ressources statiques de la coque : stale-while-revalidate */
-  const cacheKey = './' + url.pathname.replace(/^\/+/, '');
-  if (SHELL_ASSETS.indexOf(cacheKey) > -1) {
+  /* Ressources publiques de la coque : stale-while-revalidate. */
+  if (SHELL_URLS.has(url.href)) {
     event.respondWith(
-      caches.match(cacheKey).then((cached) => {
+      caches.match(url.href).then((cached) => {
         const network = fetch(request)
           .then((response) => {
             if (response && response.ok) {
               const copy = response.clone();
-              caches.open(SHELL_CACHE).then((cache) => cache.put(cacheKey, copy)).catch(() => {});
+              caches.open(SHELL_CACHE)
+                .then((cache) => cache.put(url.href, copy))
+                .catch(() => {});
             }
             return response;
           })
-          .catch(() => cached);
+          .catch(() => cached || Response.error());
+
         return cached || network;
       })
     );
-    return;
   }
-
-  /* 4. Tout le reste : réseau uniquement */
 });

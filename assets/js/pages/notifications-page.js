@@ -40,12 +40,24 @@
 
       async function load() {
         list.innerHTML = UI.loading('Chargement des notifications…');
-        const res = await CT.api.getNotifications();
-        state.items = res.items;
-        CT.store.setUnread(res.unread);
-        CT.notifications.refreshBadges();
+        const notificationState = await CT.notifications.load(true);
+        state.items = notificationState.items;
         render();
       }
+
+      async function perform(action, successMessage) {
+        try {
+          await action();
+          if (successMessage) UI.info(successMessage);
+        } catch (err) {
+          UI.error(CT.api.errorMessage(err));
+        }
+      }
+
+      CT.store.onPage('notifications:change', (notificationState) => {
+        state.items = notificationState.items;
+        render();
+      });
 
       function render() {
         const items = state.filter === 'unread' ? state.items.filter((n) => !n.read) : state.items;
@@ -74,27 +86,26 @@
         list.querySelectorAll('.notif-item').forEach((node) => {
           node.addEventListener('click', (e) => {
             if (e.target.closest('button')) return;
-            CT.notifications.markRead(node.dataset.id).then(render);
+            perform(() => CT.notifications.markRead(node.dataset.id));
           });
         });
-        list.querySelectorAll('[data-read]').forEach((b) => b.addEventListener('click', async (e) => {
+        list.querySelectorAll('[data-read]').forEach((b) => b.addEventListener('click', (e) => {
           e.stopPropagation();
-          await CT.notifications.markRead(b.dataset.read);
-          render();
+          perform(() => CT.notifications.markRead(b.dataset.read));
         }));
-        list.querySelectorAll('[data-delete]').forEach((b) => b.addEventListener('click', async (e) => {
+        list.querySelectorAll('[data-delete]').forEach((b) => b.addEventListener('click', (e) => {
           e.stopPropagation();
-          await CT.notifications.remove(b.dataset.delete);
-          UI.info('Notification supprimée.');
-          render();
+          perform(
+            () => CT.notifications.remove(b.dataset.delete),
+            'Notification supprimée.'
+          );
         }));
         I.refresh();
       }
 
-      root.querySelector('#ntf-read-all').addEventListener('click', async () => {
+      root.querySelector('#ntf-read-all').addEventListener('click', () => {
         if (!state.items.some((n) => !n.read)) { UI.info('Toutes vos notifications sont déjà lues.'); return; }
-        await CT.notifications.markAll();
-        render();
+        perform(() => CT.notifications.markAll());
       });
       root.querySelector('#ntf-refresh').addEventListener('click', load);
 

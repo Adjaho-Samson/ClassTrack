@@ -1,7 +1,7 @@
 /* ==========================================================================
    ClassTrack V2 — api.js
-   Couche unique d'accès au backend PHP.
-   Aucune donnée fictive, aucun mode démo, aucune simulation.
+   Couche unique d'accès au backend PHP et aux données MariaDB.
+   Aucune source de données métier locale ou de secours côté navigateur.
    ========================================================================== */
 
 window.CT = window.CT || {};
@@ -14,6 +14,7 @@ CT.api = (function () {
   const ENDPOINTS = {
     login: ["POST", "auth/login"],
     me: ["GET", "auth/me"],
+    logout: ["POST", "auth/logout"],
     dashboard: ["GET", "dashboard"],
 
     students: ["GET", "students"],
@@ -77,6 +78,10 @@ CT.api = (function () {
   const ERROR_MESSAGES = {
     NETWORK: "Impossible de joindre le serveur.",
     TIMEOUT: "Le serveur met trop de temps à répondre.",
+    BAD_REQUEST: "La requête envoyée est invalide.",
+    METHOD_NOT_ALLOWED: "Cette méthode n’est pas autorisée.",
+    RATE_LIMIT: "Trop de tentatives. Veuillez réessayer plus tard.",
+    SERVER_ERROR: "Le serveur a rencontré une erreur inattendue.",
     INVALID_CREDENTIALS: "Email ou mot de passe incorrect.",
     ACCOUNT_DISABLED: "Ce compte a été désactivé.",
     UNAUTHENTICATED: "Votre session a expiré. Reconnectez-vous.",
@@ -205,7 +210,11 @@ CT.api = (function () {
 
     if (timer) clearTimeout(timer);
 
-    if (response.status === 401 && path !== ENDPOINTS.login[1]) {
+    if (
+      response.status === 401 &&
+      path !== ENDPOINTS.login[1] &&
+      path !== ENDPOINTS.logout[1]
+    ) {
       if (CT.auth && typeof CT.auth.expire === "function") {
         CT.auth.expire();
       }
@@ -302,10 +311,18 @@ CT.api = (function () {
   };
 
   api.logout = async function () {
-    // La route de révocation serveur sera ajoutée ultérieurement.
-    CT.store.clearSession();
-
-    return { ok: true };
+    try {
+      await post(ENDPOINTS.logout[1], {});
+      return { ok: true, revoked: true };
+    } catch (err) {
+      /* Un jeton déjà expiré ou révoqué ne doit pas empêcher la déconnexion. */
+      if (err && err.status === 401) {
+        return { ok: true, revoked: true };
+      }
+      throw err;
+    } finally {
+      CT.store.clearSession();
+    }
   };
 
   api.getCurrentUser = async function () {

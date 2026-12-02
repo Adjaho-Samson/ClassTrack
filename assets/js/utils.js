@@ -31,10 +31,9 @@ CT.utils = (function () {
   const esc = escapeHtml;
 
   /* ---------------- Identifiants ---------------- */
-  let idCounter = 0;
-  function uid(prefix) {
-    idCounter += 1;
-    return (prefix || 'id') + '_' + Date.now().toString(36) + idCounter.toString(36) + Math.random().toString(36).slice(2, 6);
+  /* Les identifiants PHP sont numériques, tandis que dataset fournit des chaînes. */
+  function sameId(a, b) {
+    return a !== undefined && a !== null && b !== undefined && b !== null && String(a) === String(b);
   }
 
   /* ---------------- Stockage ---------------- */
@@ -233,8 +232,6 @@ CT.utils = (function () {
     };
   }
 
-  function sleep(ms) { return new Promise((r) => setTimeout(r, ms)); }
-
   function copyToClipboard(text) {
     if (navigator.clipboard && navigator.clipboard.writeText) {
       return navigator.clipboard.writeText(text);
@@ -299,7 +296,7 @@ CT.utils = (function () {
   }
 
   return {
-    $, $$, el, escapeHtml, esc, uid,
+    $, $$, el, escapeHtml, esc, sameId,
     storageGet, storageSet, storageRemove, sessionGet, sessionSet, sessionRemove,
     MONTHS_FR, MONTHS_FR_SHORT, DAYS_FR, DAYS_FR_SHORT,
     pad, todayISO, toISODate, parseDateTime, addMinutes, addDays,
@@ -307,7 +304,7 @@ CT.utils = (function () {
     minutesBetween, formatDuration, isoWeekKey,
     clamp, pct, round1, formatNumber, pluralize,
     sumBy, groupBy, sortBy, unique, chunk,
-    initials, fullName, debounce, sleep, copyToClipboard, downloadCSV,
+    initials, fullName, debounce, copyToClipboard, downloadCSV,
     haversine, countStatuses
   };
 })();

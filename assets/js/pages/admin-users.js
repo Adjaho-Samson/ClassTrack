@@ -191,10 +191,10 @@
             (!isEdit
               ? '<div class="field span-2"><label for="u-password">Mot de passe initial <span class="req">*</span></label>' +
                   '<div class="input-wrap">' + I.icon('lock', 'lead') +
-                    '<input class="input has-lead" id="u-password" name="password" type="text" value="Classtrack@2026">' +
+                    '<input class="input has-lead" id="u-password" name="password" type="password" autocomplete="new-password" placeholder="12 caractères minimum">' +
                   '</div>' +
-                  '<span class="hint">Communiqué à l’utilisateur ; il pourra le modifier depuis son profil.</span>' +
-                  '<span class="error-text">Le mot de passe est obligatoire.</span></div>'
+                  '<span class="hint">Définissez un mot de passe unique de 12 caractères minimum et transmettez-le par un canal sécurisé.</span>' +
+                  '<span class="error-text">12 caractères minimum.</span></div>'
               : '') +
           '</div>' +
           UI.alertHtml('info', 'La sécurité réelle des comptes est assurée par le backend PHP (hachage des mots de passe, jetons de session).') +
@@ -209,7 +209,7 @@
           const data = {
             firstName: node.querySelector('#u-first').value.trim(),
             lastName: node.querySelector('#u-last').value.trim(),
-            email: node.querySelector('#u-email').value.trim(),
+            email: node.querySelector('#u-email').value.trim().toLowerCase(),
             matricule: node.querySelector('#u-matricule').value.trim(),
             phone: node.querySelector('#u-phone').value.trim(),
             classId: node.querySelector('#u-class').value || null,
@@ -219,6 +219,10 @@
           if (!data.firstName) { UI.markInvalid(node.querySelector('#u-first').closest('.field'), 'Le prénom est obligatoire.'); ok = false; }
           if (!data.lastName) { UI.markInvalid(node.querySelector('#u-last').closest('.field'), 'Le nom est obligatoire.'); ok = false; }
           if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(data.email)) { UI.markInvalid(node.querySelector('#u-email').closest('.field'), 'Adresse email invalide.'); ok = false; }
+          if (!isEdit && (!data.password || data.password.length < 12)) {
+            UI.markInvalid(node.querySelector('#u-password').closest('.field'), 'Le mot de passe doit contenir au moins 12 caractères.');
+            ok = false;
+          }
           if (!ok) return;
 
           const save = node.querySelector('#u-save');

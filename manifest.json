@@ -2,7 +2,7 @@
   "name": "ClassTrack — Présences universitaires",
   "short_name": "ClassTrack",
   "description": "Gestion intelligente des présences universitaires par QR Code dynamique : séances, pointage GPS du responsable, scan étudiant et statistiques.",
-  "id": "/",
+  "id": "./",
   "start_url": "./index.html",
   "scope": "./",
   "display": "standalone",

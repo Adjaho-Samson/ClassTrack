@@ -186,7 +186,7 @@
   });
 
   async function cancelSession(id, onDone) {
-    const session = state.sessions.find((s) => s.id === id);
+    const session = state.sessions.find((s) => U.sameId(s.id, id));
     if (!session) return;
     const ok = await UI.confirm({
       title: 'Annuler cette séance ?',

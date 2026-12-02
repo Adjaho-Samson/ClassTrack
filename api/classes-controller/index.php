@@ -5,8 +5,9 @@ require_once __DIR__ . '/../../config/database.php';
 require_once __DIR__ . '/../../helpers/response.php';
 require_once __DIR__ . '/../../helpers/auth.php';
 
-// Toutes les opérations sont réservées aux administrateurs.
-requireRole(['admin']);
+// L'administration est réservée aux administrateurs. Un responsable peut
+// uniquement consulter les étudiants de sa propre classe (contrôle ci-dessous).
+$currentUser = requireAuth();
 
 $db = Database::connect();
 
@@ -16,6 +17,16 @@ $id = isset($_GET['id'])
     : null;
 
 $subroute = $_GET['subroute'] ?? '';
+
+$isManagerClassStudentsRead = $method === 'GET'
+    && $id !== null
+    && $id > 0
+    && $subroute === 'students'
+    && $currentUser['role'] === 'manager';
+
+if ($currentUser['role'] !== 'admin' && !$isManagerClassStudentsRead) {
+    jsonError('Accès interdit pour ce rôle.', 403);
+}
 
 /**
  * Lit le corps JSON de la requête.
@@ -55,6 +66,12 @@ function requireClass(PDO $db, int $id): array
  */
 function validateClassData(array $data): array
 {
+    foreach (['name', 'code', 'level', 'room'] as $field) {
+        if (isset($data[$field]) && !is_string($data[$field])) {
+            jsonError('Le champ ' . $field . ' doit être une chaîne de caractères.', 422);
+        }
+    }
+
     $name = trim($data['name'] ?? '');
 
     if ($name === '') {
@@ -376,6 +393,13 @@ if (
     $subroute === 'students'
 ) {
     requireClass($db, $id);
+
+    if (
+        $currentUser['role'] === 'manager'
+        && (int) ($currentUser['classId'] ?? 0) !== $id
+    ) {
+        jsonError('Vous ne pouvez consulter que les étudiants de votre classe.', 403);
+    }
 
     $stmt = $db->prepare("
         SELECT

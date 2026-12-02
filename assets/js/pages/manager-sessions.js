@@ -59,7 +59,7 @@
               '</div>' +
               '<div class="mt-2">' + UI.alertHtml('info',
                 'Les horaires et les statuts définitifs sont calculés et validés par le backend PHP. ' +
-                'Les calculs affichés ici sont des simulations.') + '</div>'
+                'Les informations affichées ici servent uniquement d’aperçu avant enregistrement.') + '</div>'
           }) +
         '</div>';
 
@@ -137,7 +137,7 @@
       }
 
       async function confirmClose(id, btn) {
-        const session = state.sessions.find((s) => s.id === id);
+        const session = state.sessions.find((s) => U.sameId(s.id, id));
         const ok = await UI.confirm({
           title: 'Clôturer la séance ?',
           message: 'Les étudiants sans pointage seront automatiquement marqués <strong>absents</strong> (' +
@@ -150,7 +150,7 @@
       }
 
       async function confirmCancel(id, btn) {
-        const session = state.sessions.find((s) => s.id === id);
+        const session = state.sessions.find((s) => U.sameId(s.id, id));
         const ok = await UI.confirm({
           title: 'Annuler cette séance ?',
           message: 'La séance <strong>' + U.esc(session ? session.courseName : '') + '</strong> sera annulée et ne pourra plus être ouverte.',

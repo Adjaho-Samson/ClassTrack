@@ -252,15 +252,19 @@
         if (state.busy) return;
         state.busy = true;
         setView('detected', { token: text });
-        setTimeout(() => verify(text, { simulated: false }), 600);
+        verify(text);
       }
 
-      async function verify(text, opts) {
-        if (!text) return;
+      async function verify(text) {
+        if (!text) {
+          state.busy = false;
+          setView('error', { code: 'INVALID_TOKEN', message: 'QR Code vide ou illisible.' });
+          return;
+        }
         setView('verifying', { token: text });
         await CT.scanner.stop();
         try {
-          const res = await CT.api.scanQrToken(text, { simulated: !!(opts && opts.simulated) });
+          const res = await CT.api.scanQrToken(text);
           if (res && res.ok) {
             setView('confirmed', res);
             UI.success('Votre présence a été enregistrée.', 'Pointage réussi');
@@ -318,7 +322,7 @@
         if (state.busy) return;
         state.busy = true;
         setView('detected', { token: value });
-        setTimeout(() => verify(value), 600);
+        verify(value);
       });
 
       setView('idle');

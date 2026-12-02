@@ -82,9 +82,15 @@ function generateUserMatricule(PDO $db, string $prefix): string
  */
 function validateUserFields(array $data): array
 {
+    foreach (['firstName', 'lastName', 'email', 'matricule', 'phone'] as $field) {
+        if (isset($data[$field]) && !is_string($data[$field])) {
+            jsonError('Le champ ' . $field . ' doit être une chaîne de caractères.', 422);
+        }
+    }
+
     $firstName = trim((string) ($data['firstName'] ?? ''));
     $lastName = trim((string) ($data['lastName'] ?? ''));
-    $email = trim((string) ($data['email'] ?? ''));
+    $email = strtolower(trim((string) ($data['email'] ?? '')));
     $matricule = trim((string) ($data['matricule'] ?? ''));
     $phone = trim((string) ($data['phone'] ?? ''));
 
@@ -270,11 +276,11 @@ if (
         ? 'student'
         : 'manager';
 
-    $password = (string) ($data['password'] ?? '');
+    $password = $data['password'] ?? '';
 
-    if (strlen($password) < 8) {
+    if (!is_string($password) || strlen($password) < 12) {
         jsonError(
-            'Le mot de passe doit contenir au moins 8 caractères.',
+            'Le mot de passe doit contenir au moins 12 caractères.',
             422
         );
     }
@@ -470,27 +476,38 @@ if (
         );
     }
 
-    $stmt = $db->prepare(
-        'UPDATE users SET is_active = :active WHERE id = :id'
-    );
+    $db->beginTransaction();
 
-    $stmt->execute([
-        'active' => $data['active'] ? 1 : 0,
-        'id' => $id,
-    ]);
+    try {
+        $stmt = $db->prepare(
+            'UPDATE users SET is_active = :active WHERE id = :id'
+        );
 
-    /*
-     * Révoque les anciens jetons lorsque le compte est désactivé.
-     */
-    if ($data['active'] === false) {
-        $revoke = $db->prepare("
-            UPDATE api_tokens
-            SET revoked_at = NOW()
-            WHERE user_id = :id
-              AND revoked_at IS NULL
-        ");
+        $stmt->execute([
+            'active' => $data['active'] ? 1 : 0,
+            'id' => $id,
+        ]);
 
-        $revoke->execute(['id' => $id]);
+        /* La désactivation et la révocation des accès sont atomiques. */
+        if ($data['active'] === false) {
+            $revoke = $db->prepare("
+                UPDATE api_tokens
+                SET revoked_at = NOW()
+                WHERE user_id = :id
+                  AND revoked_at IS NULL
+            ");
+
+            $revoke->execute(['id' => $id]);
+        }
+
+        $db->commit();
+    } catch (Throwable $e) {
+        if ($db->inTransaction()) {
+            $db->rollBack();
+        }
+
+        error_log('[ClassTrack Users Active] ' . $e->getMessage());
+        jsonError('Impossible de modifier le statut du compte.', 500);
     }
 
     jsonSuccess(

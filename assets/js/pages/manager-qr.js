@@ -250,7 +250,7 @@
             footer: '<button class="btn btn-secondary" data-close>Annuler</button>',
             onMount: (api, node) => {
               node.querySelectorAll('[data-ses]').forEach((b) => b.addEventListener('click', async () => {
-                session = sessions.find((s) => s.id === b.dataset.ses);
+                session = sessions.find((s) => U.sameId(s.id, b.dataset.ses));
                 api.close();
                 const ok = await renew(false);
                 if (ok) stage();

@@ -8,6 +8,7 @@ $route = trim($_GET['route'] ?? '', '/');
 $routes = [
     'auth/login' => __DIR__ . '/auth/login.php',
     'auth/me' => __DIR__ . '/auth/me.php',
+    'auth/logout' => __DIR__ . '/auth/logout.php',
     'dashboard' => __DIR__ . '/dashboard.php',
 ];
 

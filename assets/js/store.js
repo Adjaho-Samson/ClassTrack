@@ -52,8 +52,13 @@ CT.store = (function () {
     state.token = token || null;
     state.remember = !!remember;
     if (token) {
-      if (remember) U.storageSet('token', token);
-      else U.sessionSet('token', token);
+      if (remember) {
+        U.sessionRemove('token');
+        U.storageSet('token', token);
+      } else {
+        U.storageRemove('token');
+        U.sessionSet('token', token);
+      }
     } else {
       U.storageRemove('token');
       U.sessionRemove('token');
@@ -73,8 +78,13 @@ CT.store = (function () {
   }
   function persistUser(user, remember) {
     if (user) {
-      if (remember) U.storageSet('user', user);
-      else U.sessionSet('user', user);
+      if (remember) {
+        U.sessionRemove('user');
+        U.storageSet('user', user);
+      } else {
+        U.storageRemove('user');
+        U.sessionSet('user', user);
+      }
     } else {
       U.storageRemove('user');
       U.sessionRemove('user');
@@ -88,6 +98,11 @@ CT.store = (function () {
     U.storageRemove('token');
     U.sessionRemove('user');
     U.sessionRemove('token');
+
+    /* Évite toute exposition des données privées du compte précédent. */
+    if (CT.notifications && typeof CT.notifications.reset === 'function') {
+      CT.notifications.reset();
+    }
   }
 
   /* ---------- Préférences ---------- */

@@ -17,7 +17,9 @@ if (!is_array($input)) {
     jsonError('Corps de requête invalide.', 400);
 }
 
-$email = strtolower(trim($input['email'] ?? ''));
+$email = isset($input['email']) && is_string($input['email'])
+    ? strtolower(trim($input['email']))
+    : '';
 $password = $input['password'] ?? '';
 $remember = filter_var(
     $input['remember'] ?? false,
@@ -63,11 +65,21 @@ try {
         !$user ||
         !password_verify($password, $user['password_hash'])
     ) {
-        jsonError('Identifiants incorrects.', 401);
+        jsonError(
+            'Email ou mot de passe incorrect.',
+            401,
+            null,
+            'INVALID_CREDENTIALS'
+        );
     }
 
     if (!(bool) $user['is_active']) {
-        jsonError('Ce compte est désactivé.', 403);
+        jsonError(
+            'Ce compte a été désactivé.',
+            403,
+            null,
+            'ACCOUNT_DISABLED'
+        );
     }
 
     // Génération d'un jeton aléatoire sécurisé.

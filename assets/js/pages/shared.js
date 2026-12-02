@@ -230,7 +230,7 @@ CT.pages.shared = (function () {
     const list = records || [];
     body.querySelectorAll('[data-view]').forEach((btn) => {
       btn.addEventListener('click', () => {
-        const rec = list.find((x) => x.id === btn.dataset.view);
+        const rec = list.find((x) => U.sameId(x.id, btn.dataset.view));
         UI.modal({
           title: 'Détail du pointage',
           size: 'narrow',
@@ -253,7 +253,7 @@ CT.pages.shared = (function () {
 
     body.querySelectorAll('[data-correct]').forEach((btn) => {
       btn.addEventListener('click', () => {
-        const rec = list.find((x) => x.id === btn.dataset.correct);
+        const rec = list.find((x) => U.sameId(x.id, btn.dataset.correct));
         if (rec) openCorrectionModal(rec, session, refresh);
       });
     });
