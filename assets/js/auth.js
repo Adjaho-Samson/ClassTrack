@@ -323,26 +323,38 @@ CT.auth = (function () {
       if (user) {
         CT.store.setUser(user);
         enterApp();
-      } else {
-        CT.store.clearSession();
+        return;
       }
 
-    } catch (e) {
       CT.store.clearSession();
+      showLogin();
+    } catch (e) {
+      /* Une session non restaurable doit toujours ramener à l'écran de connexion. */
+      CT.store.clearSession();
+      showLogin();
     }
   }
 
   async function logout() {
-    await CT.api.logout();
+    let revocationError = null;
 
-    CT.store.clearSession();
-    CT.ui.closeAllOverlays();
-
-    if (CT.app && CT.app.unmount) {
-      CT.app.unmount();
+    try {
+      await CT.api.logout();
+    } catch (err) {
+      /* La session locale doit pouvoir être fermée même hors connexion. */
+      revocationError = err;
+    } finally {
+      CT.store.clearSession();
+      showLogin();
     }
 
-    showLogin();
+    if (revocationError) {
+      CT.ui.warning(
+        'Vous êtes déconnecté de ce navigateur, mais la révocation serveur du jeton n’a pas pu être confirmée.',
+        'Déconnexion locale'
+      );
+      return;
+    }
 
     CT.ui.info('Vous avez été déconnecté.', 'À bientôt');
   }

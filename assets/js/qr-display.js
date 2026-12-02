@@ -1,8 +1,8 @@
 /* ==========================================================================
    ClassTrack V2 — qr-display.js
    Rendu visuel du QR Code (bibliothèque qrcode-generator) + compte à rebours
-   de renouvellement. Le jeton affiché est fourni par le backend ; en mode
-   démonstration il s'agit d'un jeton fictif explicitement préfixé « DEMO ».
+   de renouvellement. Le jeton affiché est exclusivement fourni par le backend ;
+   cette bibliothèque ne participe jamais à sa création ni à sa validation.
    ========================================================================== */
 window.CT = window.CT || {};
 

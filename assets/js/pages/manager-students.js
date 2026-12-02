@@ -58,13 +58,13 @@
       state.sessions = sessions.filter((s) => s.status !== 'cancelled');
       const fromQuery = ctx && ctx.query ? ctx.query.get('session') : null;
       const open = state.sessions.find((s) => s.status === CT.SESSION.OPEN);
-      state.sessionId = fromQuery && state.sessions.some((s) => s.id === fromQuery)
+      state.sessionId = fromQuery && state.sessions.some((s) => U.sameId(s.id, fromQuery))
         ? fromQuery
         : (open ? open.id : (state.sessions[0] ? state.sessions[0].id : null));
 
       sessionSelect.innerHTML = state.sessions.length
         ? state.sessions.map((s) =>
-            '<option value="' + s.id + '"' + (s.id === state.sessionId ? ' selected' : '') + '>' +
+            '<option value="' + s.id + '"' + (U.sameId(s.id, state.sessionId) ? ' selected' : '') + '>' +
               U.esc(s.courseName) + ' · ' + U.formatDate(s.date, { short: true }) + ' ' + U.esc(s.start) +
               ' (' + CT.SESSION_LABELS[s.status] + ')</option>').join('')
         : '<option value="">Aucune séance</option>';
@@ -99,7 +99,7 @@
           const students = await CT.api.getClassStudents(session.classId);
           state.stats = data.stats;
           state.rows = students.map((st) => {
-            const rec = data.records.find((r) => r.studentId === st.id);
+            const rec = data.records.find((r) => U.sameId(r.studentId, st.id));
             return { student: st, record: rec || null, status: rec ? rec.status : 'pending' };
           }).sort((a, b) => {
             const order = { present: 0, late: 1, pending: 2, absent: 3 };
@@ -197,7 +197,7 @@
           '</tbody></table></div>';
 
         tableHost.querySelectorAll('[data-detail]').forEach((b) => b.addEventListener('click', () => {
-          const row = state.rows.find((r) => r.student.id === b.dataset.detail);
+          const row = state.rows.find((r) => U.sameId(r.student.id, b.dataset.detail));
           if (row) openStudentDetail(row);
         }));
         I.refresh();

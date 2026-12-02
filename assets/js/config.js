@@ -6,7 +6,7 @@ window.CT = window.CT || {};
 
 CT.config = {
   APP_NAME: "ClassTrack",
-  APP_VERSION: "2.0.0",
+  APP_VERSION: "2.1.0",
   APP_TAGLINE: "Gestion intelligente des présences universitaires",
 
   /** Racine de la future API REST PHP 8 (ex. '/api/' ou 'https://api.exemple.bj/api/') */

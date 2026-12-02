@@ -25,7 +25,7 @@ CT.notifications = (function () {
   const state = { items: [], unread: 0 };
 
   /* ---------------- Données ---------------- */
-  async function load() {
+  async function load(rethrowError) {
     try {
       const res = await CT.api.getNotifications();
       state.items = (res && res.items) || [];
@@ -35,6 +35,7 @@ CT.notifications = (function () {
       return state;
     } catch (e) {
       console.warn('[ClassTrack] notifications', e);
+      if (rethrowError === true) throw e;
       return state;
     }
   }
@@ -47,21 +48,29 @@ CT.notifications = (function () {
   }
 
   async function markRead(id) {
-    const item = state.items.find((n) => n.id === id);
+    await CT.api.markNotificationRead(id);
+    const item = state.items.find((n) => U.sameId(n.id, id));
     if (item && !item.read) {
       item.read = true;
       state.unread = Math.max(0, state.unread - 1);
     }
-    await CT.api.markNotificationRead(id);
     S.setUnread(state.unread);
     refreshBadges();
     S.emit('notifications:change', state);
   }
 
   async function remove(id) {
-    state.items = state.items.filter((n) => n.id !== id);
     await CT.api.deleteNotification(id);
+    state.items = state.items.filter((n) => !U.sameId(n.id, id));
     await load();
+    S.emit('notifications:change', state);
+  }
+
+  function reset() {
+    state.items = [];
+    state.unread = 0;
+    S.setUnread(0);
+    refreshBadges();
     S.emit('notifications:change', state);
   }
 
@@ -167,5 +176,5 @@ CT.notifications = (function () {
     return { close };
   }
 
-  return { load, markAll, markRead, remove, refreshBadges, itemHtml, bindBell, TYPE_META, state };
+  return { load, markAll, markRead, remove, reset, refreshBadges, itemHtml, bindBell, TYPE_META, state };
 })();

@@ -118,7 +118,7 @@
         I.refresh();
 
         grid.querySelectorAll('[data-edit]').forEach((b) => b.addEventListener('click', () => {
-          const cls = state.classes.find((c) => c.id === b.dataset.edit);
+          const cls = state.classes.find((c) => U.sameId(c.id, b.dataset.edit));
           openForm(cls, load);
         }));
         grid.querySelectorAll('[data-delete]').forEach((b) => b.addEventListener('click', () => removeClass(b.dataset.delete, load)));
@@ -245,7 +245,7 @@
   }
 
   async function removeClass(id, onDone) {
-    const cls = state.classes.find((c) => c.id === id);
+    const cls = state.classes.find((c) => U.sameId(c.id, id));
     if (!cls) return;
     const ok = await UI.confirm({
       title: 'Supprimer la classe ?',
@@ -266,7 +266,7 @@
 
   /* ---------------- Étudiants d'une classe ---------------- */
   async function openStudents(classId) {
-    const cls = state.classes.find((c) => c.id === classId);
+    const cls = state.classes.find((c) => U.sameId(c.id, classId));
     const drawer = UI.drawer({
       title: cls ? cls.name : 'Étudiants',
       subtitle: cls ? (cls.room || '') + ' · ' + cls.studentCount + ' étudiant(s)' : '',

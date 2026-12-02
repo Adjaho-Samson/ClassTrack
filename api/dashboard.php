@@ -5,6 +5,11 @@ require_once __DIR__ . '/../config/database.php';
 require_once __DIR__ . '/../helpers/response.php';
 require_once __DIR__ . '/../helpers/auth.php';
 
+if ($_SERVER['REQUEST_METHOD'] !== 'GET') {
+    header('Allow: GET');
+    jsonError('Méthode non autorisée.', 405);
+}
+
 // Seul l'administrateur peut consulter ce tableau de bord.
 $user = requireRole(['admin']);
 

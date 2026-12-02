@@ -124,7 +124,7 @@
                   (state.sessions.length
                     ? '<div class="field"><label for="geo-session">Séance</label>' +
                         '<select class="select" id="geo-session">' +
-                          state.sessions.map((s) => '<option value="' + s.id + '"' + (s.id === state.sessionId ? ' selected' : '') + '>' +
+                          state.sessions.map((s) => '<option value="' + s.id + '"' + (U.sameId(s.id, state.sessionId) ? ' selected' : '') + '>' +
                             U.esc(s.courseName) + ' · ' + U.esc(s.start) + '–' + U.esc(s.end) + ' (' + CT.SESSION_LABELS[s.status] + ')</option>').join('') +
                         '</select></div>' +
                       '<button class="btn btn-success btn-block" id="geo-validate">' + I.icon('shield-check') + 'Valider ma présence pour cette séance</button>'

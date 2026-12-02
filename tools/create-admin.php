@@ -3,10 +3,15 @@ declare(strict_types=1);
 
 require_once __DIR__ . '/../config/database.php';
 
+if (PHP_SAPI !== 'cli') {
+    http_response_code(404);
+    exit;
+}
+
 $password = getenv('CT_ADMIN_PASSWORD');
 
-if (!$password || strlen($password) < 8) {
-    exit("Erreur : mot de passe absent ou trop court (8 caractères minimum).\n");
+if (!$password || strlen($password) < 12) {
+    exit("Erreur : mot de passe absent ou trop court (12 caractères minimum).\n");
 }
 
 $email = 'admin@classtrack.local';
