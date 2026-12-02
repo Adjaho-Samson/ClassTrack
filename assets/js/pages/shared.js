@@ -87,9 +87,16 @@ CT.pages.shared = (function () {
 
   /* ---------------- Règle de pointage ---------------- */
   function rulesBox(session) {
-    const r = CT.api.statusRules(session) || {
-      start: session.start, toleranceEnd: U.formatTime(U.addMinutes(U.parseDateTime(session.date, session.start), session.toleranceMin)),
-      limit: U.formatTime(U.addMinutes(U.parseDateTime(session.date, session.start), session.checkinLimitMin)),
+    const r = {
+      start: session.start,
+      toleranceEnd: U.formatTime(U.addMinutes(
+        U.parseDateTime(session.date, session.start),
+        Number(session.toleranceMin || 0)
+      )),
+      limit: U.formatTime(U.addMinutes(
+        U.parseDateTime(session.date, session.start),
+        Number(session.checkinLimitMin || 0)
+      )),
       end: session.end
     };
     return '<div class="rule-box">' +

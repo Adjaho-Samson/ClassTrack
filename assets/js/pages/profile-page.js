@@ -127,16 +127,6 @@
                 '</div>').join('') +
             '</div>' +
           '</div>' +
-
-          (CT.api.isDemo
-            ? '<div class="card mt-3"><div class="card-head"><div><h3>' + I.icon('flask-conical') + 'Données de démonstration</h3>' +
-                '<p>Les données fictives sont stockées dans ce navigateur</p></div></div>' +
-              '<div class="card-body">' + UI.alertHtml('info',
-                'Le mode démonstration régénère un jeu de données cohérent chaque jour. ' +
-                'Vous pouvez réinitialiser ces données à tout moment pour retrouver l’état initial.') +
-                '<div class="mt-2"><button class="btn btn-danger-soft" id="reset-demo">' + I.icon('rotate-ccw') + 'Réinitialiser les données de démonstration</button></div>' +
-              '</div></div>'
-            : '') +
         '</div>';
 
       I.refresh();
@@ -222,27 +212,6 @@
         if (ok) CT.auth.logout();
       });
 
-      /* --- Réinitialisation démo --- */
-      const resetBtn = root.querySelector('#reset-demo');
-      if (resetBtn) {
-        resetBtn.addEventListener('click', async () => {
-          const ok = await UI.confirm({
-            title: 'Réinitialiser les données de démonstration ?',
-            message: 'Toutes les modifications effectuées en mode démonstration (classes, comptes, séances, pointages) seront remplacées par le jeu de données initial.',
-            confirmLabel: 'Réinitialiser',
-            danger: true,
-            icon: 'database'
-          });
-          if (!ok) return;
-          UI.setLoading(resetBtn, true);
-          await CT.api.resetDemoData();
-          const fresh = await CT.api.getCurrentUser();
-          if (fresh) CT.store.setUser(fresh);
-          CT.notifications.load().then(() => CT.notifications.refreshBadges());
-          UI.success('Données de démonstration réinitialisées.');
-          CT.router.resolve();
-        });
-      }
     }
   });
 })();

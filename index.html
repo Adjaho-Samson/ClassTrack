@@ -1,100 +1,134 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="fr">
-<head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <title>ClassTrack — Gestion intelligente des présences universitaires</title>
-  <meta name="description" content="ClassTrack V2 : gestion des présences universitaires par QR Code dynamique, géolocalisation du responsable et statistiques en temps réel.">
-  <meta name="theme-color" content="#2457D6">
-  <meta name="color-scheme" content="light">
+  <head>
+    <meta charset="UTF-8" />
+    <meta
+      name="viewport"
+      content="width=device-width, initial-scale=1, viewport-fit=cover"
+    />
+    <title>
+      ClassTrack — Gestion intelligente des présences universitaires
+    </title>
+    <meta
+      name="description"
+      content="ClassTrack V2 : gestion des présences universitaires par QR Code dynamique, géolocalisation du responsable et statistiques en temps réel."
+    />
+    <meta name="theme-color" content="#2457D6" />
+    <meta name="color-scheme" content="light" />
 
-  <!-- PWA -->
-  <link rel="manifest" href="manifest.json">
-  <link rel="icon" href="assets/images/icon.svg" type="image/svg+xml">
-  <link rel="icon" href="assets/images/favicon-32.png" sizes="32x32" type="image/png">
-  <link rel="apple-touch-icon" href="assets/images/icon-180.png">
-  <meta name="apple-mobile-web-app-capable" content="yes">
-  <meta name="mobile-web-app-capable" content="yes">
-  <meta name="apple-mobile-web-app-status-bar-style" content="default">
-  <meta name="apple-mobile-web-app-title" content="ClassTrack">
+    <!-- PWA -->
+    <link rel="manifest" href="manifest.json" />
+    <link rel="icon" href="assets/images/icon.svg" type="image/svg+xml" />
+    <link
+      rel="icon"
+      href="assets/images/favicon-32.png"
+      sizes="32x32"
+      type="image/png"
+    />
+    <link rel="apple-touch-icon" href="assets/images/icon-180.png" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+    <meta name="apple-mobile-web-app-title" content="ClassTrack" />
 
-  <!-- Typographie (Inter / Manrope) avec repli sur la police système -->
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Manrope:wght@500;600;700&display=swap" rel="stylesheet">
+    <!-- Typographie (Inter / Manrope) avec repli sur la police système -->
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Manrope:wght@500;600;700&display=swap"
+      rel="stylesheet"
+    />
 
-  <!-- Feuilles de style -->
-  <link rel="stylesheet" href="assets/css/main.css">
-  <link rel="stylesheet" href="assets/css/components.css">
-  <link rel="stylesheet" href="assets/css/dashboard.css">
-  <link rel="stylesheet" href="assets/css/auth.css">
-  <link rel="stylesheet" href="assets/css/responsive.css">
-</head>
-<body>
-  <!-- Écran de connexion (rendu par assets/js/auth.js) -->
-  <div id="auth-root"></div>
+    <!-- Feuilles de style -->
+    <link rel="stylesheet" href="assets/css/main.css" />
+    <link rel="stylesheet" href="assets/css/components.css" />
+    <link rel="stylesheet" href="assets/css/dashboard.css" />
+    <link rel="stylesheet" href="assets/css/auth.css" />
+    <link rel="stylesheet" href="assets/css/responsive.css" />
+  </head>
+  <body>
+    <!-- Écran de connexion (rendu par assets/js/auth.js) -->
+    <div id="auth-root"></div>
 
-  <!-- Espace authentifié (rendu par assets/js/app.js + assets/js/pages/*) -->
-  <div id="app-root" class="hidden">
-    <div class="app-shell">
-      <aside class="sidebar" id="sidebar" aria-label="Navigation principale"></aside>
-      <div class="app-main">
-        <header class="topbar" id="topbar"></header>
-        <main class="content" id="content">
-          <div id="page-root" aria-live="polite"></div>
-        </main>
+    <!-- Espace authentifié (rendu par assets/js/app.js + assets/js/pages/*) -->
+    <div id="app-root" class="hidden">
+      <div class="app-shell">
+        <aside
+          class="sidebar"
+          id="sidebar"
+          aria-label="Navigation principale"
+        ></aside>
+        <div class="app-main">
+          <header class="topbar" id="topbar"></header>
+          <main class="content" id="content">
+            <div id="page-root" aria-live="polite"></div>
+          </main>
+        </div>
       </div>
+      <nav
+        class="mobile-nav"
+        id="mobile-nav"
+        aria-label="Navigation mobile"
+      ></nav>
     </div>
-    <nav class="mobile-nav" id="mobile-nav" aria-label="Navigation mobile"></nav>
-  </div>
 
-  <noscript>
-    <div style="max-width:560px;margin:60px auto;padding:24px;font-family:sans-serif;text-align:center">
-      <h1>ClassTrack</h1>
-      <p>Cette application nécessite JavaScript. Activez-le dans votre navigateur puis rechargez la page.</p>
-    </div>
-  </noscript>
+    <noscript>
+      <div
+        style="
+          max-width: 560px;
+          margin: 60px auto;
+          padding: 24px;
+          font-family: sans-serif;
+          text-align: center;
+        "
+      >
+        <h1>ClassTrack</h1>
+        <p>
+          Cette application nécessite JavaScript. Activez-le dans votre
+          navigateur puis rechargez la page.
+        </p>
+      </div>
+    </noscript>
 
-  <!-- Bibliothèques tierces (embarquées localement) -->
-  <script src="assets/vendor/lucide.min.js"></script>
-  <script src="assets/vendor/chart.umd.js"></script>
-  <script src="assets/vendor/qrcode.js"></script>
-  <script src="assets/vendor/html5-qrcode.min.js"></script>
+    <!-- Bibliothèques tierces (embarquées localement) -->
+    <script src="assets/vendor/lucide.min.js"></script>
+    <script src="assets/vendor/chart.umd.js"></script>
+    <script src="assets/vendor/qrcode.js"></script>
+    <script src="assets/vendor/html5-qrcode.min.js"></script>
 
-  <!-- Noyau ClassTrack -->
-  <script src="assets/js/config.js"></script>
-  <script src="assets/js/utils.js"></script>
-  <script src="assets/js/icons.js"></script>
-  <script src="assets/js/store.js"></script>
-  <script src="assets/js/mock-data.js"></script>
-  <script src="assets/js/api.js"></script>
-  <script src="assets/js/ui.js"></script>
-  <script src="assets/js/charts.js"></script>
-  <script src="assets/js/notifications.js"></script>
-  <script src="assets/js/geolocation.js"></script>
-  <script src="assets/js/qr-display.js"></script>
-  <script src="assets/js/scanner.js"></script>
-  <script src="assets/js/router.js"></script>
-  <script src="assets/js/auth.js"></script>
-  <script src="assets/js/app.js"></script>
+    <!-- Noyau ClassTrack -->
+    <script src="assets/js/config.js"></script>
+    <script src="assets/js/utils.js"></script>
+    <script src="assets/js/icons.js"></script>
+    <script src="assets/js/store.js"></script>
+    <script src="assets/js/api.js"></script>
+    <script src="assets/js/ui.js"></script>
+    <script src="assets/js/charts.js"></script>
+    <script src="assets/js/notifications.js"></script>
+    <script src="assets/js/geolocation.js"></script>
+    <script src="assets/js/qr-display.js"></script>
+    <script src="assets/js/scanner.js"></script>
+    <script src="assets/js/router.js"></script>
+    <script src="assets/js/auth.js"></script>
+    <script src="assets/js/app.js"></script>
 
-  <!-- Pages -->
-  <script src="assets/js/pages/shared.js"></script>
-  <script src="assets/js/pages/admin-dashboard.js"></script>
-  <script src="assets/js/pages/admin-classes.js"></script>
-  <script src="assets/js/pages/admin-users.js"></script>
-  <script src="assets/js/pages/admin-sessions.js"></script>
-  <script src="assets/js/pages/admin-history.js"></script>
-  <script src="assets/js/pages/manager-dashboard.js"></script>
-  <script src="assets/js/pages/manager-sessions.js"></script>
-  <script src="assets/js/pages/manager-location.js"></script>
-  <script src="assets/js/pages/manager-qr.js"></script>
-  <script src="assets/js/pages/manager-students.js"></script>
-  <script src="assets/js/pages/student-dashboard.js"></script>
-  <script src="assets/js/pages/student-scan.js"></script>
-  <script src="assets/js/pages/student-history.js"></script>
-  <script src="assets/js/pages/student-stats.js"></script>
-  <script src="assets/js/pages/notifications-page.js"></script>
-  <script src="assets/js/pages/profile-page.js"></script>
-</body>
+    <!-- Pages -->
+    <script src="assets/js/pages/shared.js"></script>
+    <script src="assets/js/pages/admin-dashboard.js"></script>
+    <script src="assets/js/pages/admin-classes.js"></script>
+    <script src="assets/js/pages/admin-users.js"></script>
+    <script src="assets/js/pages/admin-sessions.js"></script>
+    <script src="assets/js/pages/admin-history.js"></script>
+    <script src="assets/js/pages/manager-dashboard.js"></script>
+    <script src="assets/js/pages/manager-sessions.js"></script>
+    <script src="assets/js/pages/manager-location.js"></script>
+    <script src="assets/js/pages/manager-qr.js"></script>
+    <script src="assets/js/pages/manager-students.js"></script>
+    <script src="assets/js/pages/student-dashboard.js"></script>
+    <script src="assets/js/pages/student-scan.js"></script>
+    <script src="assets/js/pages/student-history.js"></script>
+    <script src="assets/js/pages/student-stats.js"></script>
+    <script src="assets/js/pages/notifications-page.js"></script>
+    <script src="assets/js/pages/profile-page.js"></script>
+  </body>
 </html>

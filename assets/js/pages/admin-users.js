@@ -132,7 +132,7 @@
         UI.bindPagination(pagHost, (p) => { state.page = p; render(); });
 
         host.querySelectorAll('[data-edit]').forEach((b) => b.addEventListener('click', () => {
-          openForm(state.users.find((u) => u.id === b.dataset.edit), null, load);
+          openForm(state.users.find((u) => String(u.id) === String(b.dataset.edit)), null, load);
         }));
         host.querySelectorAll('[data-toggle]').forEach((b) => b.addEventListener('click', () => toggleActive(b.dataset.toggle, load)));
         host.querySelectorAll('[data-delete]').forEach((b) => b.addEventListener('click', () => removeUser(b.dataset.delete, load)));
@@ -247,7 +247,7 @@
   }
 
   async function toggleActive(id, onDone) {
-    const user = state.users.find((u) => u.id === id);
+    const user = state.users.find((u) => String(u.id) === String(id));
     if (!user) return;
     if (user.active) {
       const ok = await UI.confirm({
@@ -270,18 +270,17 @@
   }
 
   async function removeUser(id, onDone) {
-    const user = state.users.find((u) => u.id === id);
+    const user = state.users.find((u) => String(u.id) === String(id));
     if (!user) return;
     const ok = await UI.confirm({
       title: 'Supprimer ce compte ?',
-      message: 'Le compte de <strong>' + U.esc(U.fullName(user)) + '</strong> et son historique de présence seront définitivement supprimés. ' +
-        'Pour conserver l’historique, désactivez plutôt le compte.',
+      message: 'La suppression sera refusée si ce compte possède des données liées. Son historique et les données associées ne seront jamais supprimés.',
       confirmLabel: 'Supprimer définitivement',
       danger: true
     });
     if (!ok) return;
     try {
-      await CT.api.deleteStudent(id);
+      await CT.api.deleteUser(id);
       UI.success('Compte supprimé.');
       if (onDone) onDone();
     } catch (err) {

@@ -288,26 +288,6 @@ CT.utils = (function () {
     return Math.round(2 * R * Math.asin(Math.sqrt(a)));
   }
 
-  /** Génère un générateur pseudo-aléatoire déterministe (données de démo stables). */
-  function seededRandom(seed) {
-    let s = seed % 2147483647;
-    if (s <= 0) s += 2147483646;
-    return function () {
-      s = (s * 16807) % 2147483647;
-      return (s - 1) / 2147483646;
-    };
-  }
-
-  /** Aléa dans une fourchette (démonstration uniquement). */
-  function randomBetween(min, max) {
-    return min + Math.random() * (max - min);
-  }
-
-  function randomLatency() {
-    const [min, max] = CT.config.DEMO_LATENCY;
-    return min + Math.random() * (max - min);
-  }
-
   /* ---------------- Compteurs de statuts ---------------- */
   function countStatuses(records) {
     const c = { present: 0, late: 0, absent: 0, total: records.length };
@@ -328,6 +308,6 @@ CT.utils = (function () {
     clamp, pct, round1, formatNumber, pluralize,
     sumBy, groupBy, sortBy, unique, chunk,
     initials, fullName, debounce, sleep, copyToClipboard, downloadCSV,
-    haversine, seededRandom, randomBetween, randomLatency, countStatuses
+    haversine, countStatuses
   };
 })();

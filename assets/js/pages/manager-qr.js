@@ -34,7 +34,6 @@
       let token = null;
       let timer = null;
       let targets = [];
-      let stopSim = null;
 
       function gate(opts) {
         body.innerHTML =
@@ -101,8 +100,6 @@
 
       function stopAll() {
         if (timer) timer.stop();
-        if (stopSim) stopSim();
-        CT.api.stopSimulation(session ? session.id : null);
       }
       CT.store.onLeave(stopAll);
 
@@ -134,7 +131,10 @@
       }
 
       function stage() {
-        const rules = CT.api.statusRules(session) || {};
+        const rules = {
+          toleranceEnd: U.formatTime(U.addMinutes(U.parseDateTime(session.date, session.start), session.toleranceMin)),
+          limit: U.formatTime(U.addMinutes(U.parseDateTime(session.date, session.start), session.checkinLimitMin))
+        };
         body.innerHTML =
           '<div class="qr-stage">' +
             '<div class="qr-card" id="qr-card">' +
@@ -146,13 +146,9 @@
                   '<span>Nouveau jeton toutes les ' + CT.config.QR_ROTATION_SECONDS + ' secondes</span></div>' +
               '</div>' +
               '<div class="qr-token">' +
-                '<span class="tag">' + (CT.api.isDemo ? 'DEMO' : 'LIVE') + '</span>' +
                 '<span id="qr-token-text" class="mono"></span>' +
                 '<button id="qr-copy" title="Copier le jeton">' + I.icon('copy') + '</button>' +
               '</div>' +
-              (CT.api.isDemo
-                ? '<p class="tiny faint mt-2">Jeton de démonstration — aucun jeton de sécurité réel n’est généré côté client.</p>'
-                : '') +
             '</div>' +
 
             '<div class="qr-side">' +
@@ -219,7 +215,6 @@
         refreshCounters();
         S_interval = CT.store.interval(refreshCounters, 5000);
         CT.store.onPage('attendance:new', U.debounce(refreshCounters, 500));
-        if (CT.api.isDemo) stopSim = CT.api.startSimulation(session.id, 5200);
       }
 
       let S_interval = null;

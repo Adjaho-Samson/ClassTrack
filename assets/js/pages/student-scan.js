@@ -82,16 +82,7 @@
                   '</div>' +
                   '<button class="btn btn-secondary btn-block" id="manual-submit">' + I.icon('check-circle-2') + 'Vérifier ce code</button>' +
                 '</div>' +
-              '</div>' +
-              (CT.api.isDemo
-                ? '<div class="card"><div class="card-head"><div><h3>' + I.icon('flask-conical') + 'Mode démonstration</h3>' +
-                    '<p>Tester le parcours sans second appareil</p></div></div>' +
-                  '<div class="card-body">' +
-                    '<p class="small muted mb-2">Simule la lecture du jeton de démonstration de la séance ouverte (jeton fictif préfixé « DEMO »).</p>' +
-                    '<button class="btn btn-primary btn-block" id="sim-scan">' + I.icon('scan-line') + 'Simuler un scan</button>' +
-                  '</div></div>'
-                : '') +
-            '</div>' +
+              '</div>' +            '</div>' +
           '</div>' +
         '</div>';
 
@@ -296,7 +287,10 @@
                 'Le QR Code sera disponible dès que votre responsable de classe aura ouvert la séance.') + '</div>';
             return;
           }
-          const rules = CT.api.statusRules(open) || {};
+          const rules = {
+            toleranceEnd: U.formatTime(U.addMinutes(U.parseDateTime(open.date, open.start), open.toleranceMin)),
+            limit: U.formatTime(U.addMinutes(U.parseDateTime(open.date, open.start), open.checkinLimitMin))
+          };
           host.innerHTML =
             '<div class="card-head"><div><h3>' + I.icon('radio') + 'Séance en cours</h3>' +
               '<p>Le pointage est ouvert</p></div>' + UI.statusBadge(open.status, true) + '</div>' +
@@ -317,26 +311,6 @@
         }
       }
 
-      /* --- Simulation de démonstration --- */
-      root.querySelector('#sim-scan') && root.querySelector('#sim-scan').addEventListener('click', async () => {
-        if (state.busy) return;
-        try {
-          const sessions = state.openSession ? [state.openSession] : (await CT.api.getSessions({ scope: 'class' })).filter((s) => s.status === CT.SESSION.OPEN);
-          const open = sessions[0];
-          if (!open) {
-            setView('error', { code: 'SESSION_NOT_OPEN', message: ERRORS.SESSION_NOT_OPEN.hint });
-            return;
-          }
-          state.busy = true;
-          const token = await CT.api.demoQrToken(open.id);
-          setView('detected', { token: token.token });
-          setTimeout(() => verify(token.token, { simulated: true }), 600);
-        } catch (err) {
-          state.busy = false;
-          setView('error', { code: err.code || 'NETWORK', message: CT.api.errorMessage(err) });
-        }
-      });
-
       /* --- Saisie manuelle --- */
       root.querySelector('#manual-submit').addEventListener('click', () => {
         const value = root.querySelector('#manual-token').value.trim();
@@ -344,7 +318,7 @@
         if (state.busy) return;
         state.busy = true;
         setView('detected', { token: value });
-        setTimeout(() => verify(value, { simulated: false }), 600);
+        setTimeout(() => verify(value), 600);
       });
 
       setView('idle');

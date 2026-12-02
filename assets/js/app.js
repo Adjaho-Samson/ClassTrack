@@ -104,8 +104,6 @@ CT.app = (function () {
     return '<button class="icon-btn mobile-only" id="menu-btn" aria-label="Ouvrir le menu">' + I.icon('menu') + '</button>' +
       '<div class="topbar-title"><h1 id="topbar-title">Tableau de bord</h1><span id="topbar-subtitle"></span></div>' +
       '<div class="topbar-actions">' +
-        '<span class="chip desktop-only" id="mode-chip">' + I.icon(CT.api.isDemo ? 'flask-conical' : 'server') +
-          (CT.api.isDemo ? 'Mode démonstration' : 'Connecté à l’API') + '</span>' +
         '<div class="user-menu" id="bell-host">' +
           '<button class="icon-btn bordered" id="bell-btn" aria-label="Notifications">' + I.icon('bell') +
             '<span class="dot hidden" data-unread></span></button>' +

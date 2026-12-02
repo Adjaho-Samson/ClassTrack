@@ -69,20 +69,6 @@ CT.geo = (function () {
     };
   }
 
-  /** Génère des coordonnées de démonstration autour d'un point de référence. */
-  function demoPosition(refLat, refLng, kind) {
-    const toRad = (d) => (d * Math.PI) / 180;
-    const degPerMeter = 1 / 111320;
-    const meters = kind === 'out' ? 420 : kind === 'edge' ? 38 : 12;
-    const bearing = toRad(kind === 'out' ? 205 : 118);
-    const dLat = Math.cos(bearing) * meters * degPerMeter;
-    const dLng = Math.sin(bearing) * meters * degPerMeter / Math.cos(toRad(refLat || 0));
-    return {
-      lat: Number((refLat + dLat).toFixed(6)),
-      lng: Number((refLng + dLng).toFixed(6)),
-      accuracy: kind === 'accuracy' ? 148 : kind === 'out' ? 12 : 8
-    };
-  }
 
-  return { STATES, supported, getPosition, stateFromError, errorMessage, radarOffset, demoPosition };
+  return { STATES, supported, getPosition, stateFromError, errorMessage, radarOffset };
 })();

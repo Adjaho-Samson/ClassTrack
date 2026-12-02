@@ -81,7 +81,6 @@
                     '<span class="tiny faint">Le navigateur vous demandera l’autorisation de localisation.</span>' +
                     '<div class="btn-group">' +
                       '<button class="btn btn-primary" id="geo-check-2">' + I.icon('locate-fixed') + 'Vérifier ma position</button>' +
-                      '<button class="btn btn-secondary" id="geo-sim">' + I.icon('flask-conical') + 'Positions de démonstration</button>' +
                     '</div>' +
                   '</div>' +
                 '</div>' +
@@ -151,7 +150,6 @@
         /* --- Actions --- */
         const check = () => locate();
         body.querySelector('#geo-check-2').addEventListener('click', check);
-        body.querySelector('#geo-sim').addEventListener('click', openSimulator);
         const sel = body.querySelector('#geo-session');
         if (sel) sel.addEventListener('change', (e) => { state.sessionId = e.target.value; });
         const validateBtn = body.querySelector('#geo-validate');
@@ -193,42 +191,6 @@
           UI.error(CT.api.errorMessage(err));
           return null;
         }
-      }
-
-      /** Positions fictives permettant de tester les trois états sans GPS. */
-      function openSimulator() {
-        const ref = state.cls || {};
-        UI.modal({
-          title: 'Positions de démonstration',
-          subtitle: 'Testez les états de validation sans utiliser le GPS',
-          size: 'narrow',
-          body:
-            UI.alertHtml('info', 'Ces positions sont <strong>fictives</strong> et calculées autour de la salle de référence (' +
-              U.esc(ref.room || 'salle') + '). Elles ne remplacent pas la validation du backend.') +
-            '<div class="stack-sm mt-3">' +
-              '<button class="btn btn-secondary btn-block" data-sim="valid">' + I.icon('shield-check') + 'Position valide (12 m)</button>' +
-              '<button class="btn btn-secondary btn-block" data-sim="out">' + I.icon('map-pin-off') + 'Position hors zone (420 m)</button>' +
-              '<button class="btn btn-secondary btn-block" data-sim="accuracy">' + I.icon('crosshair') + 'Précision insuffisante (± 148 m)</button>' +
-            '</div>',
-          footer: '<button class="btn btn-secondary" data-close>Fermer</button>',
-          onMount: (api, node) => {
-            node.querySelectorAll('[data-sim]').forEach((b) => b.addEventListener('click', async () => {
-              const kind = b.dataset.sim;
-              if (ref.lat == null) {
-                UI.error('Les coordonnées GPS de la salle ne sont pas définies. Renseignez-les depuis l’espace administrateur.');
-                return;
-              }
-              const p = CT.geo.demoPosition(ref.lat, ref.lng, kind);
-              api.close();
-              state.status = 'locating';
-              render();
-              const res = await send(p.lat, p.lng, p.accuracy);
-              if (res && res.valid) {
-                UI.success('Position de démonstration validée : vous êtes dans la zone autorisée.', 'Présence confirmée');
-              }
-            }));
-          }
-        });
       }
 
       root.querySelector('#geo-check').addEventListener('click', locate);

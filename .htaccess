@@ -1,0 +1,7 @@
+
+RewriteEngine On
+
+# Routes API : passage direct par le routeur PHP.
+RewriteRule ^api/?$ api/index.php?route= [QSA,L]
+RewriteRule ^api/(.+)$ api/index.php?route=$1 [QSA,L]
+
